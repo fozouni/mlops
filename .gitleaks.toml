@@ -1,0 +1,12 @@
+title = "gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Ignore known false positives in teaching examples"
+
+paths = [
+  "Week-3/02-Week-3-Github-Actions-P2-send data to s3 buckets/Github API.md"
+]
+
