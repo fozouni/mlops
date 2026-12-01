@@ -1,0 +1,38 @@
+services:
+  jenkins:
+    image: jenkins/jenkins:2.516.2-lts
+    container_name: jenkins
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins-data:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - JENKINS_OPTS=--httpPort=8080
+    restart: unless-stopped
+
+  mlflow:
+    image: fozouni/mlflow:v1
+    container_name: mlflow
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./dockerfiles/mlruns:/app/mlruns
+    restart: unless-stopped
+
+  fastapi:
+    image: fozouni/app:v1
+    container_name: fastapi
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./dockerfiles/models:/app/models
+      - ./dockerfiles/data:/app/data
+      - ./dockerfiles/metrics:/app/metrics
+    restart: unless-stopped
+    depends_on:
+      - mlflow
+  
+volumes:
+  jenkins-data:

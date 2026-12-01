@@ -1,0 +1,84 @@
+entryPoints:
+  web:
+    address: ":80"
+  websecure:
+    address: ":443"
+
+providers:
+  file:
+    filename: "/etc/traefik/dynamic/services.yml"
+    watch: true
+
+certificatesResolvers:
+  mycert:
+    acme:
+      email: fozouni@hotmail.com
+      storage: /etc/traefik/acme.json
+      httpChallenge:
+        entryPoint: web
+       
+http:
+  middlewares:
+    https-redirect:
+      redirectScheme:
+        scheme: https
+        permanent: true
+
+  routers:
+    jenkins:
+      rule: Host(`jenkins.elmedade.ir`)
+      entryPoints:
+        - web
+      middlewares:
+        - https-redirect
+      service: jenkins
+    jenkins-secure:
+      rule: Host(`jenkins.elmedade.ir`)
+      entryPoints:
+        - websecure
+      service: jenkins
+      tls:
+        certresolver: mycert  
+    mlflow:
+      rule: Host(`mlflow.elmedade.ir`)
+      entryPoints:
+        - web
+      middlewares:
+        - https-redirect
+      service: mlflow
+    mlflow-secure:
+      rule: Host(`mlflow.elmedade.ir`)
+      entryPoints:
+        - websecure
+      service: mlflow
+      tls:
+        certresolver: mycert
+
+    fastapi:
+      rule: Host(`fastapi.elmedade.ir`)
+      entryPoints:
+        - web
+      middlewares:
+        - https-redirect
+      service: fastapi
+    fastapi-secure:
+      rule: Host(`fastapi.elmedade.ir`)
+      entryPoints:
+        - websecure
+      service: fastapi
+      tls:
+        certresolver: mycert
+
+  services:
+    jenkins:
+      loadBalancer:
+        servers:
+          - url: "http://10.10.10.18:8080"
+    mlflow:
+      loadBalancer:
+        servers:
+          - url: "http://10.10.10.18:5000"
+    fastapi:
+      loadBalancer:
+        servers:
+          - url: "http://10.10.10.18:8000"
